@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>你好! Китайский HSK 1–5 — слова, грамматика, черты и диктант</title>
+    <meta name="description" content="Учите китайский от HSK1 до HSK5: 2500 слов с пиньинем и русским переводом, грамматика по уровням, порядок написания черт, диктант, флеш-карточки, тест и выбор голоса озвучки." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="logo" href="#top">
+          <span class="logo-mark">学</span>
+          <span class="logo-text">HSK 1–5<small>китайский с картинками</small></span>
+        </a>
+        <nav class="nav">
+          <a href="#words">Слова</a>
+          <a href="#grammar">Грамматика</a>
+          <a href="#strokes">Черты</a>
+          <a href="#dictation">Диктант</a>
+          <a href="#quiz">Тест</a>
+          <a href="#phrases">Фразы</a>
+        </nav>
+        <div class="nav-progress" title="Выучено слов">
+          <span class="nav-progress-hanzi">学</span>
+          <span id="navKnown">0 / 2501</span>
+        </div>
+      </header>
+
+      <main id="top">
+        <!-- HERO -->
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">🐼 УЧИМ КИТАЙСКИЙ: HSK 1 → HSK 5</p>
+            <h1>你好!<br />От первого слова —<br />до свободной речи</h1>
+            <p class="lead">
+              Полный путь по уровням HSK: <strong>2501 слово</strong> с пиньинем, <strong>грамматика</strong> по уровням,
+              <strong>порядок написания черт</strong>, диктант на слух и озвучка с выбором голоса.
+              Нажимайте 🔊 и повторяйте вслух!
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#words">📚 Смотреть слова</a>
+              <a class="btn btn-ghost" href="#dictation">🎧 Диктант</a>
+              <a class="btn btn-ghost" href="#grammar">🧩 Грамматика</a>
+            </div>
+            <div class="stats">
+              <div class="stat"><strong id="statWords">2501</strong><span>слов HSK 1–5</span></div>
+              <div class="stat"><strong id="statRu">901</strong><span>с русским переводом</span></div>
+              <div class="stat"><strong>30</strong><span>грамматических тем</span></div>
+              <div class="stat"><strong>3</strong><span>движка озвучки</span></div>
+            </div>
+            <div class="progress-box">
+              <div class="progress-label">
+                <span>Ваш прогресс</span>
+                <span id="progressText">Выучено 0 слов</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+          </div>
+
+          <div class="hero-art">
+            <img src="/images/hero.jpg" alt="Панда-учитель и ученики с красными фонариками" />
+            <span class="bubble bubble-1">你好! <small>nǐ hǎo — привет!</small></span>
+            <span class="bubble bubble-2">谢谢! <small>xièxie — спасибо!</small></span>
+            <span class="bubble bubble-3">🇨🇳 中国</span>
+          </div>
+        </section>
+
+        <!-- VOICE SETTINGS -->
+        <section id="voice" class="voice-panel">
+          <div class="voice-head">
+            <strong>🎧 Настройки озвучки</strong>
+            <span>выберите голос и скорость — сохранятся автоматически</span>
+          </div>
+          <div class="voice-controls">
+            <label class="voice-field">
+              <span>Движок</span>
+              <select id="engineSel">
+                <option value="browser">🌐 Голос браузера (SpeechSynthesis)</option>
+                <option value="youdao">🐼 Youdao онлайн</option>
+                <option value="google">🔎 Google Translate TTS</option>
+              </select>
+            </label>
+            <label class="voice-field" id="voiceSelWrap">
+              <span>Голос</span>
+              <select id="voiceSel"><option value="">Системный китайский (zh-CN)</option></select>
+            </label>
+            <label class="voice-field voice-range">
+              <span>Скорость <b id="rateVal">0.85×</b></span>
+              <input type="range" id="rateRange" min="0.6" max="1.3" step="0.05" value="0.85" />
+            </label>
+            <label class="voice-field voice-range">
+              <span>Тон голоса <b id="pitchVal">1.00</b></span>
+              <input type="range" id="pitchRange" min="0.7" max="1.3" step="0.05" value="1" />
+            </label>
+            <button class="btn btn-primary btn-small voice-test" id="voiceTest" type="button">🔊 Тест голоса</button>
+          </div>
+          <p class="voice-note">
+            Онлайн-движки (Youdao / Google) требуют интернет, зато звучат одинаково на любом устройстве.
+            Список голосов браузера зависит от системы: китайские голоса обычно помечены «zh-CN» / «中文».
+          </p>
+        </section>
+
+        <!-- WORDS -->
+        <section id="words" class="section">
+          <div class="section-head">
+            <div>
+              <p class="kicker">СЛОВАРЬ HSK 1–5</p>
+              <h2>2501 слово с картинками и озвучкой</h2>
+              <p class="section-sub">Поиск по иероглифам, пиньиню, русскому и английскому. Клик по карточке — подробная карточка слова с примером.</p>
+            </div>
+            <label class="search">
+              <span>🔎</span>
+              <input id="searchInput" type="search" placeholder="Найти: 狗, gǒu, собака, dog…" autocomplete="off" />
+            </label>
+          </div>
+          <div class="level-progress" id="levelProgress"></div>
+          <div class="chips" id="levelChips"></div>
+          <div class="chips" id="themeChips"></div>
+          <p class="count-line" id="countLine"></p>
+          <div class="grid" id="grid"></div>
+          <div class="show-more" id="showMoreWrap" hidden>
+            <button class="btn btn-ghost" id="showMoreBtn" type="button">Показать ещё</button>
+          </div>
+          <div class="empty" id="emptyState" hidden>
+            <div class="empty-emoji">🐼</div>
+            <h3>Ничего не нашлось</h3>
+            <p>Попробуйте другое слово — или сбросьте фильтры.</p>
+            <button class="btn btn-primary" id="resetFilters" type="button">Сбросить фильтры</button>
+          </div>
+        </section>
+
+        <!-- GRAMMAR -->
+        <section id="grammar" class="section section-alt">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">ГРАММАТИКА</p>
+              <h2>Грамматика по уровням HSK 1–5</h2>
+              <p class="section-sub">30 ключевых конструкций: от 是 и 把 до 不仅…而且… и 一…就…. У каждой темы — объяснение и примеры с озвучкой.</p>
+            </div>
+          </div>
+          <div class="chips chips-center" id="grammarChips"></div>
+          <div class="grammar-grid" id="grammarGrid"></div>
+        </section>
+
+        <!-- FLASHCARDS -->
+        <section id="flashcards" class="section section-alt">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">ТРЕНИРОВКА</p>
+              <h2>Флеш-карточки</h2>
+              <p class="section-sub">Сначала вспомните перевод сами, потом нажмите на карточку, чтобы перевернуть.</p>
+            </div>
+          </div>
+
+          <div class="practice-level">
+            <label>Уровень колоды:
+              <select id="flashLevel">
+                <option value="all">Все уровни</option>
+                <option value="1">HSK 1</option>
+                <option value="2">HSK 2</option>
+                <option value="3">HSK 3</option>
+                <option value="4">HSK 4</option>
+                <option value="5">HSK 5</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flash-wrap">
+            <div class="flash-card" id="flashCard" role="button" tabindex="0" aria-label="Флеш-карточка">
+              <div class="flash-inner" id="flashInner">
+                <div class="flash-face flash-front" id="flashFront"></div>
+                <div class="flash-face flash-back" id="flashBack"></div>
+              </div>
+            </div>
+            <p class="flash-progress" id="flashProgress"></p>
+            <div class="flash-actions">
+              <button class="btn btn-ghost" id="flashPrev" type="button">← Назад</button>
+              <button class="btn btn-ghost" id="flashShuffle" type="button">🔀 Перемешать</button>
+              <button class="btn btn-warn" id="flashAgain" type="button">Ещё учу</button>
+              <button class="btn btn-primary" id="flashKnow" type="button">✓ Знаю</button>
+              <button class="btn btn-ghost" id="flashNext" type="button">Дальше →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STROKES -->
+        <section id="strokes" class="section">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">ИЕРОГЛИФЫ</p>
+              <h2>Порядок написания черт</h2>
+              <p class="section-sub">Введите слово — и посмотрите, как оно пишется по чертам. Данные HSK1 уже лежат локально, остальные подгружаются с бесплатного CDN hanzi-writer-data.</p>
+            </div>
+          </div>
+
+          <div class="stroke-controls">
+            <label class="stroke-input-wrap">
+              <span>Слово:</span>
+              <input id="strokeInput" type="text" value="你好中国" maxlength="12" autocomplete="off" />
+            </label>
+            <div class="stroke-buttons">
+              <button class="btn btn-primary btn-small" id="strokePlay" type="button">▶ Анимация</button>
+              <button class="btn btn-ghost btn-small" id="strokePrev" type="button">← Шаг</button>
+              <button class="btn btn-ghost btn-small" id="strokeNext" type="button">Шаг →</button>
+              <button class="btn btn-ghost btn-small" id="strokeAll" type="button">Показать всё</button>
+              <button class="btn btn-ghost btn-small" id="strokeReset" type="button">↺ Сначала</button>
+            </div>
+            <label class="stroke-speed">Скорость:
+              <select id="strokeSpeed">
+                <option value="0.6">0.6×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.6">1.6×</option>
+                <option value="2.4">2.4×</option>
+              </select>
+            </label>
+          </div>
+          <div class="stroke-quick">
+            <span>Быстрые примеры:</span>
+            <button type="button" data-stroke-word="你好">你好</button>
+            <button type="button" data-stroke-word="学习中文">学习中文</button>
+            <button type="button" data-stroke-word="中国朋友">中国朋友</button>
+            <button type="button" data-stroke-word="谢谢老师">谢谢老师</button>
+          </div>
+          <div class="stroke-stage" id="strokeStage"></div>
+          <p class="stroke-status" id="strokeStatus"></p>
+        </section>
+
+        <!-- DICTATION -->
+        <section id="dictation" class="section section-alt">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">СЛУХ</p>
+              <h2>Диктант</h2>
+              <p class="section-sub">Слушайте слово в выбранном вами голосе и проверяйте себя: выберите иероглиф, перевод или напечатайте пиньинь.</p>
+            </div>
+          </div>
+
+          <div class="quiz-box dict-box">
+            <div class="quiz-top">
+              <span class="quiz-pill" id="dictScore">Счёт: 0</span>
+              <span class="quiz-pill streak" id="dictStreak">Серия: 0 🔥</span>
+              <span class="quiz-pill" id="dictTotal">Вопросов: 0</span>
+            </div>
+            <div class="dict-controls">
+              <label>Уровень:
+                <select id="dictLevel">
+                  <option value="1" selected>HSK 1</option>
+                  <option value="2">HSK 2</option>
+                  <option value="3">HSK 3</option>
+                  <option value="4">HSK 4</option>
+                  <option value="5">HSK 5</option>
+                  <option value="all">Все уровни</option>
+                </select>
+              </label>
+              <label class="dict-mode"><input type="radio" name="dictMode" value="hanzi" checked /> 👂 Выберите иероглиф</label>
+              <label class="dict-mode"><input type="radio" name="dictMode" value="ru" /> 🇷🇺 Выберите перевод</label>
+              <label class="dict-mode"><input type="radio" name="dictMode" value="pinyin" /> ⌨️ Напишите пиньинь</label>
+            </div>
+            <div id="dictBody"></div>
+            <div class="quiz-footer">
+              <button class="btn btn-primary" id="dictNext" type="button" hidden>Следующее слово →</button>
+              <button class="btn btn-ghost" id="dictRestart" type="button">↺ Сначала</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="quiz" class="section">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">ПРОВЕРКА</p>
+              <h2>Мини-тест</h2>
+              <p class="section-sub">Выберите правильный вариант. Вопросы идут в обе стороны: слово → перевод и перевод → слово.</p>
+            </div>
+          </div>
+
+          <div class="practice-level">
+            <label>Уровень теста:
+              <select id="quizLevel">
+                <option value="all">Все уровни</option>
+                <option value="1">HSK 1</option>
+                <option value="2">HSK 2</option>
+                <option value="3">HSK 3</option>
+                <option value="4">HSK 4</option>
+                <option value="5">HSK 5</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="quiz-box">
+            <div class="quiz-top">
+              <span class="quiz-pill" id="quizScore">Счёт: 0</span>
+              <span class="quiz-pill streak" id="quizStreak">Серия: 0 🔥</span>
+              <span class="quiz-pill" id="quizTotal">Вопросов: 0</span>
+            </div>
+            <div id="quizBody"></div>
+            <div class="quiz-footer">
+              <button class="btn btn-primary" id="quizNext" type="button" hidden>Следующий вопрос →</button>
+              <button class="btn btn-ghost" id="quizRestart" type="button">↺ Сначала</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRANSLATOR TOOL -->
+        <section id="translator" class="section section-alt">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">ИНСТРУМЕНТЫ · БЕСПЛАТНЫЕ API</p>
+              <h2>Переводчик фраз + пиньинь</h2>
+              <p class="section-sub">Введите фразу — русский перевод пришлёт бесплатный MyMemory API (без ключа), а пиньинь рассчитает локальная библиотека pinyin-pro.</p>
+            </div>
+          </div>
+          <div class="translator-box">
+            <textarea id="trText" rows="3">我想去北京学习中文</textarea>
+            <div class="translator-row">
+              <label>Направление:
+                <select id="trDir">
+                  <option value="zh-ru" selected>Китайский → Русский</option>
+                  <option value="en-zh">English → Китайский</option>
+                </select>
+              </label>
+              <button class="btn btn-primary" id="trBtn" type="button">🌐 Перевести</button>
+            </div>
+            <div class="translator-result" id="trResult">
+              <p class="tr-placeholder">Здесь появятся перевод, пиньинь и кнопка озвучки.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHRASES -->
+        <section id="phrases" class="section section-alt">
+          <div class="section-head">
+            <div>
+              <p class="kicker">РАЗГОВОР</p>
+              <h2>Первые фразы</h2>
+              <p class="section-sub" id="phrasesSub">Нажмите 🔊 и повторяйте вслух — так китайский запоминается быстрее.</p>
+            </div>
+          </div>
+          <div class="phrases-grid" id="phrasesGrid"></div>
+        </section>
+
+        <!-- TONES -->
+        <section class="section">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">ПРОИЗНОШЕНИЕ</p>
+              <h2>4 тона за 1 минуту</h2>
+              <p class="section-sub">Один слог «ma» с разным тоном — четыре разных слова. Рисунок стрелки подсказывает движение голоса, а озвучить слоги можно выбранным выше голосом.</p>
+            </div>
+          </div>
+          <div class="tones-grid">
+            <button class="tone-card tone-1" data-speak="mā" type="button">
+              <span class="tone-arrow">→</span>
+              <strong class="tone-hanzi">妈 <small>mā</small></strong>
+              <span>1-й тон · ровный высокий</span>
+              <em>мама</em>
+              <span class="tone-play">🔊 послушать</span>
+            </button>
+            <button class="tone-card tone-2" data-speak="má" type="button">
+              <span class="tone-arrow">↗</span>
+              <strong class="tone-hanzi">麻 <small>má</small></strong>
+              <span>2-й тон · восходящий</span>
+              <em>онеметь, конопля</em>
+              <span class="tone-play">🔊 послушать</span>
+            </button>
+            <button class="tone-card tone-3" data-speak="mǎ" type="button">
+              <span class="tone-arrow">↘↗</span>
+              <strong class="tone-hanzi">马 <small>mǎ</small></strong>
+              <span>3-й тон · вниз и вверх</span>
+              <em>лошадь</em>
+              <span class="tone-play">🔊 послушать</span>
+            </button>
+            <button class="tone-card tone-4" data-speak="mà" type="button">
+              <span class="tone-arrow">↘</span>
+              <strong class="tone-hanzi">骂 <small>mà</small></strong>
+              <span>4-й тон · нисходящий</span>
+              <em>ругать</em>
+              <span class="tone-play">🔊 послушать</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>🐼 Сделано с любовью к китайскому языку · 加油! (jiāyóu — вперёд, у тебя получится!)</p>
+        <p class="footer-small">
+          TypeScript + Vite · Слова: официальные списки HSK (Hanban 2012, hskhsk.com), глоссы CC-CEDICT ·
+          Переводы: бесплатный MyMemory API (scripts/build_vocab.py) · Черты: hanzi-writer-data (Make Me A Hanzi, Arphic License), CDN jsDelivr ·
+          Голоса: SpeechSynthesis / Youdao / Google TTS
+        </p>
+      </footer>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true">
+        <button class="modal-close" id="modalClose" aria-label="Закрыть" type="button">×</button>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
