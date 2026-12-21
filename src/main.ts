@@ -1469,6 +1469,72 @@ function kgSaveBest(v: number): void {
   }
 }
 
+function kgLoadRuCache(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem('hsk1-kg-ru') ?? '{}') as Record<string, string>
+  } catch {
+    return {}
+  }
+}
+
+const kgRuCache: Record<string, string> = kgLoadRuCache()
+
+function kgSaveRu(char: string, ru: string): void {
+  kgRuCache[char] = ru
+  try {
+    localStorage.setItem('hsk1-kg-ru', JSON.stringify(kgRuCache))
+  } catch {
+    /* кэш недоступен */
+  }
+  // если этот иероглиф — отдельное слово словаря, сохраним перевод и туда
+  for (let l = 1; l <= 5; l++) {
+    const id = `${l}:${char}`
+    const w = wordById.get(id)
+    if (w && !w.hasRu) {
+      w.translation = ru
+      w.hasRu = true
+      saveRuTranslation(id, ru)
+    }
+  }
+}
+
+let kgRuPending = false
+
+function kgUpdateRuButton(g: GameChar): void {
+  const btn = $<HTMLButtonElement>('kgRuBtn')
+  const haveRu = Boolean(g.ru || kgRuCache[g.char])
+  btn.hidden = haveRu
+  btn.disabled = kgRuPending
+  btn.textContent = kgRuPending ? 'Переводим…' : '🌐 Перевести на русский'
+}
+
+async function kgFetchRu(g: GameChar): Promise<void> {
+  if (kgRuPending || g.ru || kgRuCache[g.char]) return
+  kgRuPending = true
+  kgUpdateRuButton(g)
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(g.en)}&langpair=en|ru`
+    const res = await fetch(url)
+    const data = (await res.json()) as {
+      responseStatus?: string | number
+      responseData?: { translatedText?: string }
+    }
+    const ru = (data.responseData?.translatedText ?? '').trim()
+    if (!ru || /MYMEMORY WARNING/i.test(ru) || String(data.responseStatus) !== '200') {
+      throw new Error('quota')
+    }
+    kgSaveRu(g.char, ru)
+    if (kg.current === g) {
+      $('kgMeaning').textContent = ru
+    }
+  } catch {
+    /* квота MyMemory или сеть: останется английский глосс и кнопка повтора */
+  } finally {
+    kgRuPending = false
+    if (kg.current) kgUpdateRuButton(kg.current)
+  }
+}
+
 function kgPool(): GameChar[] {
   const v = $<HTMLSelectElement>('kgLevel').value
   if (v === 'all') return gameChars
@@ -1492,7 +1558,7 @@ function kgDistractors(pool: GameChar[], correct: string): string[] {
 }
 
 function kgTargetText(g: GameChar): string {
-  return g.ru || g.en
+  return g.ru || kgRuCache[g.char] || g.en
 }
 
 function renderKeyGame(): void {
@@ -1513,6 +1579,8 @@ function newKeyGame(): void {
   kg.options = shuffle([correct, ...kgDistractors(pool, correct)])
   $('kgPinyin').textContent = g.pinyin
   $('kgMeaning').textContent = kgTargetText(g)
+  kgUpdateRuButton(g)
+  void kgFetchRu(g)
   const fb = $('kgFeedback')
   fb.textContent = ''
   fb.className = 'kg-feedback'
@@ -1590,6 +1658,9 @@ function checkKeyGame(): void {
   renderKeyGame()
 }
 
+$('kgRuBtn').addEventListener('click', () => {
+  if (kg.current) void kgFetchRu(kg.current)
+})
 $('kgCheck').addEventListener('click', checkKeyGame)
 $('kgNext').addEventListener('click', newKeyGame)
 $('kgRestart').addEventListener('click', () => {

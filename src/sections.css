@@ -290,3 +290,4 @@ section[id] { scroll-margin-top: 148px; }
 .quick-btn-primary{background:#fdf3e3;border-color:#e2b15c;color:#8a5a12;box-shadow:0 3px 0 #e2b15c}
 .quick-btn-primary:hover{background:#ffedca}
 @media (max-width:560px){.quick-btn{font-size:13.5px;padding:7px 12px}}
+.kg-target .btn{margin-top:8px}
