@@ -507,7 +507,10 @@ a { color: inherit; }
   .hero-art img { aspect-ratio: 4 / 3.1; }
   .bubble-1 { left: 8px; }
   .bubble-2 { right: 8px; }
-  .nav { display: none; }
+  .topbar { flex-wrap: wrap; }
+  .nav { display: flex; order: 3; width: 100%; margin-left: 0; flex-wrap: nowrap; overflow-x: auto; padding: 8px 2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { white-space: nowrap; flex: 0 0 auto; }
   .section-alt { padding: 34px 16px 28px; border-radius: 24px; }
 }
 
