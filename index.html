@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>你好! Китайский HSK 1–5 — слова, грамматика, черты и диктант</title>
+    <title>你好! Китайский HSK 1–5 — слова, ключи, фразы, грамматика, черты, диктант и игра</title>
     <meta name="description" content="Учите китайский от HSK1 до HSK5: 2500 слов с пиньинем и русским переводом, грамматика по уровням, порядок написания черт, диктант, флеш-карточки, тест и выбор голоса озвучки." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,6 +25,8 @@
           <a href="#strokes">Черты</a>
           <a href="#dictation">Диктант</a>
           <a href="#quiz">Тест</a>
+          <a href="#keys">Ключи</a>
+          <a href="#game">Игра</a>
           <a href="#phrases">Фразы</a>
         </nav>
         <div class="nav-progress" title="Выучено слов">
@@ -190,6 +192,23 @@
           </div>
         </section>
 
+        <!-- KEYS / RADICALS -->
+        <section id="keys" class="section section-alt">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">КЛЮЧИ · 部首</p>
+              <h2>База ключей (部首)</h2>
+              <p class="section-sub">Ключ — «деталь» иероглифа: 扌 — рука, 氵 — вода, 亻 — человек. Знание ключей помогает угадывать значение незнакомых слов и запоминать написание. Ниже — все ключи из словаря HSK 1–5; клик по примеру открывает карточку слова.</p>
+            </div>
+          </div>
+          <div class="keys-toolbar">
+            <input id="keysSearch" type="search" placeholder="Найти ключ: 扌, shǒu, рука…" autocomplete="off" />
+            <div class="chips" id="keysChips"></div>
+          </div>
+          <p class="count-line" id="keysCount"></p>
+          <div class="keys-grid" id="keysGrid"></div>
+        </section>
+
         <!-- STROKES -->
         <section id="strokes" class="section">
           <div class="section-head center">
@@ -308,6 +327,61 @@
           </div>
         </section>
 
+        <!-- KEY GAME -->
+        <section id="game" class="section">
+          <div class="section-head center">
+            <div>
+              <p class="kicker">ИГРА · СОБЕРИ ИЕРОГЛИФ</p>
+              <h2>Собери иероглиф из ключа</h2>
+              <p class="section-sub">Иероглиф «разрезан» на две части: основа + недостающий ключ. Выберите нужную карточку, чтобы получилось слово с указанным пиньинем и переводом, и нажмите «Проверить». База игры — 1186 иероглифов HSK 1–5.</p>
+            </div>
+          </div>
+
+          <div class="keygame-box">
+            <div class="quiz-top">
+              <span class="quiz-pill" id="kgScore">Счёт: 0</span>
+              <span class="quiz-pill streak" id="kgStreak">Серия: 0 🔥</span>
+              <span class="quiz-pill" id="kgTotal">Вопросов: 0</span>
+              <span class="quiz-pill" id="kgBest">Рекорд: 0</span>
+            </div>
+            <div class="dict-controls">
+              <label>Уровень:
+                <select id="kgLevel">
+                  <option value="1">HSK 1</option>
+                  <option value="2">HSK 2</option>
+                  <option value="3">HSK 3</option>
+                  <option value="4">HSK 4</option>
+                  <option value="5">HSK 5</option>
+                  <option value="all" selected>Все уровни</option>
+                </select>
+              </label>
+              <label class="dict-mode"><input type="radio" name="kgMode" value="key" checked /> 🔑 Подберите ключ</label>
+              <label class="dict-mode"><input type="radio" name="kgMode" value="base" /> 🧱 Подберите основу</label>
+            </div>
+
+            <div class="kg-target">
+              <div class="kg-target-pinyin" id="kgPinyin">—</div>
+              <div class="kg-target-meaning" id="kgMeaning">—</div>
+            </div>
+
+            <div class="kg-equation" aria-live="polite">
+              <div class="kg-tile" id="kgTileA">?</div>
+              <div class="kg-op">+</div>
+              <div class="kg-tile kg-tile-slot" id="kgTileSlot">?</div>
+              <div class="kg-op">=</div>
+              <div class="kg-tile kg-tile-result" id="kgTileResult">?</div>
+            </div>
+
+            <div class="kg-options" id="kgOptions"></div>
+            <p class="kg-feedback" id="kgFeedback" aria-live="polite"></p>
+            <div class="quiz-footer">
+              <button class="btn btn-primary" id="kgCheck" type="button">Проверить</button>
+              <button class="btn btn-ghost" id="kgNext" type="button" hidden>Следующий иероглиф →</button>
+              <button class="btn btn-ghost" id="kgRestart" type="button">↺ Сначала</button>
+            </div>
+          </div>
+        </section>
+
         <!-- TRANSLATOR TOOL -->
         <section id="translator" class="section section-alt">
           <div class="section-head center">
@@ -336,13 +410,14 @@
 
         <!-- PHRASES -->
         <section id="phrases" class="section section-alt">
-          <div class="section-head">
+          <div class="section-head center">
             <div>
-              <p class="kicker">РАЗГОВОР</p>
-              <h2>Первые фразы</h2>
-              <p class="section-sub" id="phrasesSub">Нажмите 🔊 и повторяйте вслух — так китайский запоминается быстрее.</p>
+              <p class="kicker">РАЗГОВОР · ЧАСТОТНЫЕ ФРАЗЫ</p>
+              <h2>Фразы по уровням HSK</h2>
+              <p class="section-sub" id="phrasesSub">12 самых ходовых фраз на каждый уровень — от приветствия на HSK 1 до «归根结底» на HSK 5. Нажмите 🔊 и повторяйте вслух.</p>
             </div>
           </div>
+          <div class="chips chips-center" id="phraseChips"></div>
           <div class="phrases-grid" id="phrasesGrid"></div>
         </section>
 
@@ -397,6 +472,8 @@
         </p>
       </footer>
     </div>
+
+    <button id="toTop" class="to-top" type="button" title="Наверх" aria-label="Наверх">↑</button>
 
     <!-- MODAL -->
     <div class="modal-overlay" id="modalOverlay" hidden>

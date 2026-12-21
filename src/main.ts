@@ -1,4 +1,4 @@
-import { phrases, categories } from './data'
+import { categories } from './data'
 import {
   allWords,
   wordById,
@@ -9,6 +9,8 @@ import {
 } from './data/vocab'
 import type { VocabWord, LevelFilter, Level } from './data/vocab'
 import { grammarPoints } from './data/grammar'
+import { radicals, gameChars, keyInfo } from './data/keys'
+import { levelPhrases } from './data/phrases'
 import { loadStrokeData, strokeCellSvg, animateMedians } from './strokes'
 import type { StrokeData } from './strokes'
 import { pinyin } from 'pinyin-pro'
@@ -475,15 +477,42 @@ function renderGrammar(): void {
 
 /* ============================== Фразы ============================== */
 
+/* ============================== Частотные фразы по уровням ============================== */
+
+let phraseLevel: string = 'all'
+
+function renderPhraseChips(): void {
+  const counts = new Map<number, number>()
+  for (const p of levelPhrases) counts.set(p.level, (counts.get(p.level) ?? 0) + 1)
+  const chips: Array<{ value: string; label: string; count: number }> = [
+    { value: 'all', label: 'Все уровни', count: levelPhrases.length },
+    ...[1, 2, 3, 4, 5].map((l) => ({ value: String(l), label: `HSK ${l}`, count: counts.get(l) ?? 0 })),
+  ]
+  $('phraseChips').innerHTML = chips
+    .map(
+      (c) => `<button type="button" class="chip${phraseLevel === c.value ? ' active' : ''}" data-phrase-level="${c.value}">${c.label}<span class="chip-count">${c.count}</span></button>`,
+    )
+    .join('')
+  document.querySelectorAll<HTMLButtonElement>('[data-phrase-level]').forEach((b) => {
+    b.addEventListener('click', () => {
+      phraseLevel = b.dataset.phraseLevel ?? 'all'
+      renderPhraseChips()
+      renderPhrases()
+    })
+  })
+}
+
 function renderPhrases(): void {
-  $('phrasesGrid').innerHTML = phrases
+  const list =
+    phraseLevel === 'all' ? levelPhrases : levelPhrases.filter((p) => p.level === Number(phraseLevel))
+  $('phrasesGrid').innerHTML = list
     .map(
       (p) => `
       <article class="phrase-card">
-        <div class="phrase-zh">${p.zh}</div>
-        <div class="phrase-pinyin">${p.pinyin}</div>
-        <div class="phrase-ru">${p.ru}</div>
-        <div class="phrase-note">${p.note}</div>
+        <span class="phrase-level">HSK ${p.level}</span>
+        <div class="phrase-zh">${escHtml(p.zh)}</div>
+        <div class="phrase-pinyin">${escHtml(p.pinyin)}</div>
+        <div class="phrase-ru">${escHtml(p.ru)}</div>
         <div class="phrase-actions">
           <button class="btn btn-ghost btn-small" data-speak="${escAttr(p.zh)}" type="button">🔊 Слушать и повторять</button>
         </div>
@@ -1323,6 +1352,274 @@ modalOverlay.addEventListener('click', (e) => {
   if (e.target === modalOverlay) closeModal()
 })
 
+/* ============================== Ключи (部首) ============================== */
+
+let keysLevel: string = 'all'
+let keysQuery = ''
+
+function renderKeysChips(): void {
+  const chips: Array<{ value: string; label: string; count: number }> = [
+    { value: 'all', label: 'Все уровни', count: radicals.length },
+    ...[1, 2, 3, 4, 5].map((l) => ({
+      value: String(l),
+      label: `HSK ${l}`,
+      count: radicals.filter((r) => r.level === l).length,
+    })),
+  ]
+  $('keysChips').innerHTML = chips
+    .map(
+      (c) => `<button type="button" class="chip${keysLevel === c.value ? ' active' : ''}" data-keys-level="${c.value}">${c.label}<span class="chip-count">${c.count}</span></button>`,
+    )
+    .join('')
+  document.querySelectorAll<HTMLButtonElement>('[data-keys-level]').forEach((b) => {
+    b.addEventListener('click', () => {
+      keysLevel = b.dataset.keysLevel ?? 'all'
+      renderKeysChips()
+      renderKeys()
+    })
+  })
+}
+
+function renderKeys(): void {
+  const q = keysQuery.trim().toLowerCase()
+  const list = radicals.filter((r) => {
+    if (keysLevel !== 'all' && r.level !== Number(keysLevel)) return false
+    if (!q) return true
+    return (
+      r.symbol.includes(q) ||
+      r.pinyin.toLowerCase().includes(q) ||
+      r.ru.toLowerCase().includes(q) ||
+      r.en.toLowerCase().includes(q)
+    )
+  })
+  $('keysCount').textContent = `Показано ключей: ${list.length} из ${radicals.length}`
+  $('keysGrid').innerHTML = list
+    .map((r) => {
+      const examples = r.examples
+        .map(
+          (ex) => `<button type="button" class="key-example" data-word-id="${escAttr(ex.id)}" title="Открыть карточку слова"><span class="key-example-hanzi">${escHtml(ex.hanzi)}</span><span class="key-example-trans">${escHtml(ex.translation)}</span></button>`,
+        )
+        .join('')
+      return `
+      <article class="key-card">
+        <div class="key-card-top">
+          <span class="key-symbol">${escHtml(r.symbol)}</span>
+          <span class="key-level">HSK ${r.level}</span>
+        </div>
+        <div class="key-pinyin">${escHtml(r.pinyin)}</div>
+        <div class="key-ru">${escHtml(r.ru)}</div>
+        <div class="key-count">В словаре HSK: ${r.count} иероглифов</div>
+        <div class="key-examples">${examples}</div>
+        <button type="button" class="btn btn-ghost btn-small key-speak" data-speak="${escAttr(r.symbol)}">🔊 Ключ</button>
+      </article>`
+    })
+    .join('')
+  document.querySelectorAll<HTMLButtonElement>('.key-example').forEach((b) => {
+    b.addEventListener('click', () => {
+      const w = wordById.get(b.dataset.wordId ?? '')
+      if (w) openModal(w)
+    })
+  })
+}
+
+$('keysSearch').addEventListener('input', (e) => {
+  keysQuery = (e.target as HTMLInputElement).value
+  renderKeys()
+})
+
+/* ============================== Игра «Собери иероглиф» ============================== */
+
+type GameChar = (typeof gameChars)[number]
+
+interface KeyGameState {
+  current: GameChar | null
+  mode: 'key' | 'base'
+  options: string[]
+  selected: string | null
+  answered: boolean
+  score: number
+  streak: number
+  total: number
+}
+
+const kg: KeyGameState = {
+  current: null,
+  mode: 'key',
+  options: [],
+  selected: null,
+  answered: false,
+  score: 0,
+  streak: 0,
+  total: 0,
+}
+
+function kgBest(): number {
+  try {
+    return Number(localStorage.getItem('hsk1-kg-best') ?? '0') || 0
+  } catch {
+    return 0
+  }
+}
+
+function kgSaveBest(v: number): void {
+  try {
+    localStorage.setItem('hsk1-kg-best', String(v))
+  } catch {
+    /* localStorage недоступен */
+  }
+}
+
+function kgPool(): GameChar[] {
+  const v = $<HTMLSelectElement>('kgLevel').value
+  if (v === 'all') return gameChars
+  return gameChars.filter((g) => g.level === Number(v))
+}
+
+function kgDistractors(pool: GameChar[], correct: string): string[] {
+  const out: string[] = []
+  const seen = new Set<string>([correct])
+  let guard = 0
+  while (out.length < 5 && guard < 200) {
+    guard += 1
+    const g = pool[Math.floor(Math.random() * pool.length)]
+    const cand = kg.mode === 'key' ? g.key : g.base
+    const info = keyInfo[cand]
+    if (!cand || seen.has(cand) || !info?.pinyin) continue
+    seen.add(cand)
+    out.push(cand)
+  }
+  return out
+}
+
+function kgTargetText(g: GameChar): string {
+  return g.ru || g.en
+}
+
+function renderKeyGame(): void {
+  $('kgScore').textContent = `Счёт: ${kg.score}`
+  $('kgStreak').textContent = `Серия: ${kg.streak} 🔥`
+  $('kgTotal').textContent = `Вопросов: ${kg.total}`
+  $('kgBest').textContent = `Рекорд: ${kgBest()}`
+}
+
+function newKeyGame(): void {
+  const pool = kgPool()
+  if (!pool.length) return
+  const g = pool[Math.floor(Math.random() * pool.length)]
+  kg.current = g
+  kg.answered = false
+  kg.selected = null
+  const correct = kg.mode === 'key' ? g.key : g.base
+  kg.options = shuffle([correct, ...kgDistractors(pool, correct)])
+  $('kgPinyin').textContent = g.pinyin
+  $('kgMeaning').textContent = kgTargetText(g)
+  const fb = $('kgFeedback')
+  fb.textContent = ''
+  fb.className = 'kg-feedback'
+  const result = $('kgTileResult')
+  result.textContent = '?'
+  result.classList.remove('kg-correct')
+  if (kg.mode === 'key') {
+    $('kgTileA').textContent = g.base
+    $('kgTileSlot').textContent = '?'
+  } else {
+    $('kgTileA').textContent = '?'
+    $('kgTileSlot').textContent = g.key
+  }
+  $('kgOptions').innerHTML = kg.options
+    .map((sym) => {
+      const info = keyInfo[sym]
+      return `<button type="button" class="kg-option" data-kg-sym="${escAttr(sym)}"><span class="kg-option-char">${escHtml(sym)}</span><span class="kg-option-pinyin">${escHtml(info?.pinyin ?? '')}</span><span class="kg-option-ru">${escHtml(info?.ru || info?.en || '')}</span></button>`
+    })
+    .join('')
+  document.querySelectorAll<HTMLButtonElement>('.kg-option').forEach((b) => {
+    b.addEventListener('click', () => selectKeyOption(b.dataset.kgSym ?? ''))
+  })
+  $('kgCheck').hidden = false
+  $('kgNext').hidden = true
+  renderKeyGame()
+}
+
+function selectKeyOption(sym: string): void {
+  if (!kg.current || kg.answered) return
+  kg.selected = sym
+  document.querySelectorAll<HTMLButtonElement>('.kg-option').forEach((b) => {
+    b.classList.toggle('selected', b.dataset.kgSym === sym)
+  })
+  if (kg.mode === 'key') $('kgTileSlot').textContent = sym
+  else $('kgTileA').textContent = sym
+}
+
+function checkKeyGame(): void {
+  const g = kg.current
+  if (!g || kg.answered) return
+  const f = $('kgFeedback')
+  if (!kg.selected) {
+    f.textContent = 'Сначала выберите карточку ниже 👇'
+    f.className = 'kg-feedback kg-feedback-warn'
+    return
+  }
+  kg.answered = true
+  kg.total += 1
+  const correctSym = kg.mode === 'key' ? g.key : g.base
+  const ok = kg.selected === correctSym
+  const result = $('kgTileResult')
+  if (ok) {
+    kg.score += 100
+    kg.streak += 1
+    if (kg.score > kgBest()) kgSaveBest(kg.score)
+    result.textContent = g.char
+    result.classList.add('kg-correct')
+    const info = keyInfo[correctSym]
+    f.textContent = `✅ Верно! ${g.base} + ${g.key} = ${g.char} (${g.pinyin}) — ${kgTargetText(g)}. Ключ ${correctSym}: ${info?.pinyin ?? ''} — ${info?.ru || info?.en || ''}.`
+    f.className = 'kg-feedback kg-feedback-ok'
+    speak(g.char)
+  } else {
+    kg.streak = 0
+    f.textContent = `❌ Не то. ${g.base} + ${g.key} = ${g.char} (${g.pinyin}) — ${kgTargetText(g)}.`
+    f.className = 'kg-feedback kg-feedback-bad'
+  }
+  document.querySelectorAll<HTMLButtonElement>('.kg-option').forEach((b) => {
+    const sym = b.dataset.kgSym ?? ''
+    b.classList.toggle('correct', sym === correctSym)
+    b.classList.toggle('wrong', !ok && sym === kg.selected)
+    b.disabled = true
+  })
+  $('kgCheck').hidden = true
+  $('kgNext').hidden = false
+  renderKeyGame()
+}
+
+$('kgCheck').addEventListener('click', checkKeyGame)
+$('kgNext').addEventListener('click', newKeyGame)
+$('kgRestart').addEventListener('click', () => {
+  kg.score = 0
+  kg.streak = 0
+  kg.total = 0
+  newKeyGame()
+})
+$<HTMLSelectElement>('kgLevel').addEventListener('change', newKeyGame)
+document.querySelectorAll<HTMLInputElement>('input[name="kgMode"]').forEach((r) => {
+  r.addEventListener('change', () => {
+    kg.mode = r.value === 'base' ? 'base' : 'key'
+    newKeyGame()
+  })
+})
+
+/* ============================== Кнопка «наверх» ============================== */
+
+function wireToTop(): void {
+  const btn = $('toTop')
+  window.addEventListener(
+    'scroll',
+    () => {
+      btn.classList.toggle('visible', window.scrollY > 600)
+    },
+    { passive: true },
+  )
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }))
+}
+
 /* ============================== Инициализация ============================== */
 
 function init(): void {
@@ -1333,7 +1630,12 @@ function init(): void {
   renderGrid()
   renderGrammarChips()
   renderGrammar()
+  renderPhraseChips()
   renderPhrases()
+  renderKeysChips()
+  renderKeys()
+  newKeyGame()
+  wireToTop()
   rebuildDeck()
   newQuizQuestion()
   newDictation(false)

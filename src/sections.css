@@ -225,3 +225,55 @@
   .stroke-cell .stroke-svg, .stroke-loading, .stroke-missing { width: 132px; height: 132px; }
   .voice-test { width: 100%; justify-content: center; }
 }
+
+/* ===== Ключи (部首) ===== */
+.keys-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.keys-toolbar input[type='search']{flex:1 1 240px;padding:10px 14px;border-radius:999px;border:2px solid #ead9c2;background:#fff;font-size:15px}
+.keys-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.key-card{background:#fff;border:2px solid #f3e7d3;border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(120,72,20,.06);transition:transform .15s,box-shadow .15s}
+.key-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(120,72,20,.12)}
+.key-card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.key-symbol{font-family:'Noto Sans SC',sans-serif;font-size:44px;line-height:1;color:#8a3324}
+.key-level{background:#fdf3e3;color:#b07d2b;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+.key-pinyin{color:#b07d2b;font-weight:800;margin-top:6px}
+.key-ru{font-weight:700;color:#3d2c1e}
+.key-count{font-size:12.5px;color:#8d7a63;margin:4px 0 10px}
+.key-examples{display:flex;flex-wrap:wrap;gap:6px}
+.key-example{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:#fdf7ec;border:1px solid #f0dfc4;border-radius:10px;padding:6px 9px;cursor:pointer;text-align:left}
+.key-example:hover{border-color:#e2b15c;background:#fff}
+.key-example-hanzi{font-family:'Noto Sans SC',sans-serif;font-weight:700;font-size:15px;color:#3d2c1e}
+.key-example-trans{font-size:11.5px;color:#8d7a63;max-width:150px}
+.key-speak{margin-top:10px}
+
+/* ===== Игра «Собери иероглиф» ===== */
+.keygame-box{background:#fff;border:2px solid #f3e7d3;border-radius:24px;max-width:760px;margin:0 auto;padding:22px;box-shadow:0 10px 30px rgba(120,72,20,.08)}
+.kg-target{text-align:center;margin:14px 0 4px}
+.kg-target-pinyin{font-size:26px;font-weight:900;color:#b07d2b}
+.kg-target-meaning{font-size:17px;color:#3d2c1e;font-weight:700}
+.kg-equation{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 6px;flex-wrap:wrap}
+.kg-tile{width:92px;height:92px;display:flex;align-items:center;justify-content:center;background:#fdf7ec;border:3px solid #e8cf9f;border-radius:18px;font-family:'Noto Sans SC',sans-serif;font-size:52px;font-weight:700;color:#3d2c1e}
+.kg-tile-slot{border-style:dashed;border-color:#d9a441;color:#d9a441;background:#fff}
+.kg-tile-result{background:#27354d;border-color:#27354d;color:#fff}
+.kg-tile-result.kg-correct{background:#2f9e44;border-color:#2f9e44;animation:kgpop .35s ease}
+@keyframes kgpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.kg-op{font-size:30px;font-weight:900;color:#b07d2b}
+.kg-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:16px}
+.kg-option{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;border:2px solid #f0dfc4;background:#fffdf8;cursor:pointer;transition:transform .12s,border-color .12s}
+.kg-option:hover{transform:translateY(-2px);border-color:#e2b15c}
+.kg-option.selected{border-color:#b07d2b;background:#fdf3e3}
+.kg-option.correct{border-color:#2f9e44;background:#e9f9ee}
+.kg-option.wrong{border-color:#e03131;background:#fff0f0}
+.kg-option:disabled{cursor:default}
+.kg-option-char{font-family:'Noto Sans SC',sans-serif;font-size:34px;font-weight:700;color:#3d2c1e;line-height:1.1}
+.kg-option-pinyin{font-size:13px;font-weight:800;color:#b07d2b}
+.kg-option-ru{font-size:12px;color:#8d7a63;text-align:center}
+.kg-feedback{min-height:24px;text-align:center;font-weight:700;margin-top:14px;color:#5b4a36}
+.kg-feedback-ok{color:#1e7a34}
+.kg-feedback-bad{color:#b02a2a}
+.kg-feedback-warn{color:#b07d2b}
+.phrase-level{display:inline-block;background:#fdf3e3;color:#b07d2b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+
+/* ===== Кнопка «наверх» ===== */
+.to-top{position:fixed;right:18px;bottom:18px;width:48px;height:48px;border-radius:50%;border:none;background:#27354d;color:#fff;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s,transform .2s;z-index:60}
+.to-top.visible{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{background:#b07d2b}
